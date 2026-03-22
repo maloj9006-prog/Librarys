@@ -1,0 +1,308 @@
+-- ПРОСТАЯ UI LIBRARY
+local Library = {}
+
+-- Создать окно
+function Library:CreateWindow(title)
+    local ScreenGui = Instance.new("ScreenGui")
+    ScreenGui.Name = "SimpleUI"
+    ScreenGui.Parent = game.CoreGui
+    ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+    
+    -- Главное окно
+    local Main = Instance.new("Frame")
+    Main.Name = "Main"
+    Main.Parent = ScreenGui
+    Main.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+    Main.BorderSizePixel = 0
+    Main.Position = UDim2.new(0.5, -200, 0.5, -150)
+    Main.Size = UDim2.new(0, 400, 0, 300)
+    
+    local Corner = Instance.new("UICorner")
+    Corner.CornerRadius = UDim.new(0, 10)
+    Corner.Parent = Main
+    
+    -- Заголовок
+    local Title = Instance.new("TextLabel")
+    Title.Name = "Title"
+    Title.Parent = Main
+    Title.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+    Title.BorderSizePixel = 0
+    Title.Size = UDim2.new(1, 0, 0, 40)
+    Title.Font = Enum.Font.GothamBold
+    Title.Text = title
+    Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+    Title.TextSize = 18
+    
+    local TitleCorner = Instance.new("UICorner")
+    TitleCorner.CornerRadius = UDim.new(0, 10)
+    TitleCorner.Parent = Title
+    
+    -- Контейнер для кнопок
+    local Container = Instance.new("ScrollingFrame")
+    Container.Name = "Container"
+    Container.Parent = Main
+    Container.BackgroundTransparency = 1
+    Container.BorderSizePixel = 0
+    Container.Position = UDim2.new(0, 10, 0, 50)
+    Container.Size = UDim2.new(1, -20, 1, -60)
+    Container.ScrollBarThickness = 5
+    
+    local List = Instance.new("UIListLayout")
+    List.Parent = Container
+    List.Padding = UDim.new(0, 8)
+    List.SortOrder = Enum.SortOrder.LayoutOrder
+    
+    -- Кнопка закрытия
+    local CloseBtn = Instance.new("TextButton")
+    CloseBtn.Name = "Close"
+    CloseBtn.Parent = Title
+    CloseBtn.BackgroundColor3 = Color3.fromRGB(255, 50, 50)
+    CloseBtn.BorderSizePixel = 0
+    CloseBtn.Position = UDim2.new(1, -35, 0, 5)
+    CloseBtn.Size = UDim2.new(0, 30, 0, 30)
+    CloseBtn.Font = Enum.Font.GothamBold
+    CloseBtn.Text = "X"
+    CloseBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    CloseBtn.TextSize = 16
+    
+    local CloseCorner = Instance.new("UICorner")
+    CloseCorner.CornerRadius = UDim.new(1, 0)
+    CloseCorner.Parent = CloseBtn
+    
+    CloseBtn.MouseButton1Click:Connect(function()
+        ScreenGui:Destroy()
+    end)
+    
+    -- Перетаскивание
+    local dragging = false
+    local dragInput, mousePos, framePos
+    
+    Title.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 then
+            dragging = true
+            mousePos = input.Position
+            framePos = Main.Position
+        end
+    end)
+    
+    Title.InputEnded:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 then
+            dragging = false
+        end
+    end)
+    
+    game:GetService("UserInputService").InputChanged:Connect(function(input)
+        if dragging and input.UserInputType == Enum.UserInputType.MouseMovement then
+            local delta = input.Position - mousePos
+            Main.Position = UDim2.new(
+                framePos.X.Scale,
+                framePos.X.Offset + delta.X,
+                framePos.Y.Scale,
+                framePos.Y.Offset + delta.Y
+            )
+        end
+    end)
+    
+    -- Функции для добавления элементов
+    local Elements = {}
+    
+    -- КНОПКА
+    function Elements:Button(text, callback)
+        local Button = Instance.new("TextButton")
+        Button.Parent = Container
+        Button.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+        Button.BorderSizePixel = 0
+        Button.Size = UDim2.new(1, 0, 0, 35)
+        Button.Font = Enum.Font.Gotham
+        Button.Text = text
+        Button.TextColor3 = Color3.fromRGB(255, 255, 255)
+        Button.TextSize = 14
+        
+        local BtnCorner = Instance.new("UICorner")
+        BtnCorner.CornerRadius = UDim.new(0, 5)
+        BtnCorner.Parent = Button
+        
+        Button.MouseButton1Click:Connect(function()
+            Button.BackgroundColor3 = Color3.fromRGB(70, 130, 250)
+            wait(0.1)
+            Button.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+            if callback then
+                callback()
+            end
+        end)
+        
+        Container.CanvasSize = UDim2.new(0, 0, 0, List.AbsoluteContentSize.Y)
+    end
+    
+    -- ПЕРЕКЛЮЧАТЕЛЬ
+    function Elements:Toggle(text, default, callback)
+        local state = default or false
+        
+        local Toggle = Instance.new("Frame")
+        Toggle.Parent = Container
+        Toggle.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+        Toggle.BorderSizePixel = 0
+        Toggle.Size = UDim2.new(1, 0, 0, 35)
+        
+        local TogCorner = Instance.new("UICorner")
+        TogCorner.CornerRadius = UDim.new(0, 5)
+        TogCorner.Parent = Toggle
+        
+        local Label = Instance.new("TextLabel")
+        Label.Parent = Toggle
+        Label.BackgroundTransparency = 1
+        Label.Position = UDim2.new(0, 10, 0, 0)
+        Label.Size = UDim2.new(0.7, 0, 1, 0)
+        Label.Font = Enum.Font.Gotham
+        Label.Text = text
+        Label.TextColor3 = Color3.fromRGB(255, 255, 255)
+        Label.TextSize = 14
+        Label.TextXAlignment = Enum.TextXAlignment.Left
+        
+        local Button = Instance.new("TextButton")
+        Button.Parent = Toggle
+        Button.BackgroundColor3 = state and Color3.fromRGB(70, 130, 250) or Color3.fromRGB(80, 80, 80)
+        Button.BorderSizePixel = 0
+        Button.Position = UDim2.new(1, -50, 0.5, -12)
+        Button.Size = UDim2.new(0, 40, 0, 24)
+        Button.Text = ""
+        
+        local BtnCorner = Instance.new("UICorner")
+        BtnCorner.CornerRadius = UDim.new(1, 0)
+        BtnCorner.Parent = Button
+        
+        local Circle = Instance.new("Frame")
+        Circle.Parent = Button
+        Circle.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+        Circle.BorderSizePixel = 0
+        Circle.Position = state and UDim2.new(1, -20, 0.5, -10) or UDim2.new(0, 2, 0.5, -10)
+        Circle.Size = UDim2.new(0, 20, 0, 20)
+        
+        local CircleCorner = Instance.new("UICorner")
+        CircleCorner.CornerRadius = UDim.new(1, 0)
+        CircleCorner.Parent = Circle
+        
+        Button.MouseButton1Click:Connect(function()
+            state = not state
+            Button.BackgroundColor3 = state and Color3.fromRGB(70, 130, 250) or Color3.fromRGB(80, 80, 80)
+            Circle:TweenPosition(
+                state and UDim2.new(1, -20, 0.5, -10) or UDim2.new(0, 2, 0.5, -10),
+                "Out", "Quad", 0.2, true
+            )
+            if callback then
+                callback(state)
+            end
+        end)
+        
+        Container.CanvasSize = UDim2.new(0, 0, 0, List.AbsoluteContentSize.Y)
+    end
+    
+    -- СЛАЙДЕР
+    function Elements:Slider(text, min, max, default, callback)
+        local value = default or min
+        
+        local Slider = Instance.new("Frame")
+        Slider.Parent = Container
+        Slider.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+        Slider.BorderSizePixel = 0
+        Slider.Size = UDim2.new(1, 0, 0, 50)
+        
+        local SliderCorner = Instance.new("UICorner")
+        SliderCorner.CornerRadius = UDim.new(0, 5)
+        SliderCorner.Parent = Slider
+        
+        local Label = Instance.new("TextLabel")
+        Label.Parent = Slider
+        Label.BackgroundTransparency = 1
+        Label.Position = UDim2.new(0, 10, 0, 5)
+        Label.Size = UDim2.new(0.7, 0, 0, 20)
+        Label.Font = Enum.Font.Gotham
+        Label.Text = text
+        Label.TextColor3 = Color3.fromRGB(255, 255, 255)
+        Label.TextSize = 14
+        Label.TextXAlignment = Enum.TextXAlignment.Left
+        
+        local ValueLabel = Instance.new("TextLabel")
+        ValueLabel.Parent = Slider
+        ValueLabel.BackgroundTransparency = 1
+        ValueLabel.Position = UDim2.new(0.7, 0, 0, 5)
+        ValueLabel.Size = UDim2.new(0.3, -10, 0, 20)
+        ValueLabel.Font = Enum.Font.Gotham
+        ValueLabel.Text = tostring(value)
+        ValueLabel.TextColor3 = Color3.fromRGB(200, 200, 200)
+        ValueLabel.TextSize = 14
+        ValueLabel.TextXAlignment = Enum.TextXAlignment.Right
+        
+        local Track = Instance.new("Frame")
+        Track.Parent = Slider
+        Track.BackgroundColor3 = Color3.fromRGB(80, 80, 80)
+        Track.BorderSizePixel = 0
+        Track.Position = UDim2.new(0, 10, 0, 30)
+        Track.Size = UDim2.new(1, -20, 0, 10)
+        
+        local TrackCorner = Instance.new("UICorner")
+        TrackCorner.CornerRadius = UDim.new(1, 0)
+        TrackCorner.Parent = Track
+        
+        local Fill = Instance.new("Frame")
+        Fill.Parent = Track
+        Fill.BackgroundColor3 = Color3.fromRGB(70, 130, 250)
+        Fill.BorderSizePixel = 0
+        Fill.Size = UDim2.new((value - min) / (max - min), 0, 1, 0)
+        
+        local FillCorner = Instance.new("UICorner")
+        FillCorner.CornerRadius = UDim.new(1, 0)
+        FillCorner.Parent = Fill
+        
+        local dragging = false
+        
+        Track.InputBegan:Connect(function(input)
+            if input.UserInputType == Enum.UserInputType.MouseButton1 then
+                dragging = true
+            end
+        end)
+        
+        Track.InputEnded:Connect(function(input)
+            if input.UserInputType == Enum.UserInputType.MouseButton1 then
+                dragging = false
+            end
+        end)
+        
+        game:GetService("UserInputService").InputChanged:Connect(function(input)
+            if dragging and input.UserInputType == Enum.UserInputType.MouseMovement then
+                local pos = math.clamp((input.Position.X - Track.AbsolutePosition.X) / Track.AbsoluteSize.X, 0, 1)
+                value = math.floor(min + (max - min) * pos)
+                ValueLabel.Text = tostring(value)
+                Fill.Size = UDim2.new(pos, 0, 1, 0)
+                if callback then
+                    callback(value)
+                end
+            end
+        end)
+        
+        Container.CanvasSize = UDim2.new(0, 0, 0, List.AbsoluteContentSize.Y)
+    end
+    
+    -- ТЕКСТ
+    function Elements:Label(text)
+        local Label = Instance.new("TextLabel")
+        Label.Parent = Container
+        Label.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+        Label.BorderSizePixel = 0
+        Label.Size = UDim2.new(1, 0, 0, 30)
+        Label.Font = Enum.Font.Gotham
+        Label.Text = text
+        Label.TextColor3 = Color3.fromRGB(200, 200, 200)
+        Label.TextSize = 13
+        
+        local LabelCorner = Instance.new("UICorner")
+        LabelCorner.CornerRadius = UDim.new(0, 5)
+        LabelCorner.Parent = Label
+        
+        Container.CanvasSize = UDim2.new(0, 0, 0, List.AbsoluteContentSize.Y)
+    end
+    
+    return Elements
+end
+
+return Library
